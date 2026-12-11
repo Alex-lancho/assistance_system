@@ -1,0 +1,96 @@
+package system.assistance.modules.credential.application.services.user;
+
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import system.assistance.modules.credential.application.dto.comand.user.LoginCommand;
+import system.assistance.modules.credential.application.dto.result.user.AuthUserResult;
+import system.assistance.modules.credential.application.dto.result.user.LoginResult;
+import system.assistance.modules.credential.application.ports.in.user.LoginUseCase;
+import system.assistance.modules.credential.application.ports.out.user.JwtPort;
+import system.assistance.modules.credential.application.ports.out.user.PasswordHasherPort;
+import system.assistance.modules.credential.application.ports.out.user.RefreshTokenRepositoryPort;
+import system.assistance.modules.credential.application.ports.out.user.UserRepositoryPort;
+import system.assistance.modules.credential.domain.exceptions.InvalidCredentialsException;
+import system.assistance.modules.credential.domain.exceptions.ResourceNotFoundException;
+import system.assistance.modules.credential.domain.exceptions.UserDisabledException;
+import system.assistance.modules.credential.domain.model.RefreshToken;
+import system.assistance.modules.credential.domain.model.User;
+import system.assistance.modules.credential.infrastructure.out.security.JwtProperties;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.UUID;
+
+
+@Service
+public class AuthenticateUserService implements LoginUseCase {
+
+    private final UserRepositoryPort userRepositoryPort;
+    private final PasswordHasherPort passwordHasherPort;
+    private final RefreshTokenRepositoryPort refreshTokenRepositoryPort;
+    private final JwtPort jwtPort;
+
+    public AuthenticateUserService(
+        UserRepositoryPort userRepositoryPort,
+        PasswordHasherPort passwordHasherPort,
+        RefreshTokenRepositoryPort refreshTokenRepositoryPort,
+        JwtPort jwtPort
+    ) {
+        this.userRepositoryPort = userRepositoryPort;
+        this.passwordHasherPort = passwordHasherPort;
+        this.refreshTokenRepositoryPort = refreshTokenRepositoryPort;
+        this.jwtPort = jwtPort;
+    }
+
+    @Override
+    @Transactional
+    public LoginResult login(LoginCommand command) {
+
+        String email = command.email().trim().toLowerCase();
+
+        User user = userRepositoryPort.findByEmail(email).orElseThrow(
+                () -> new InvalidCredentialsException("Credenciales inválidas")
+        );
+
+        if (!Boolean.TRUE.equals(user.getState())) {
+            throw new UserDisabledException("El usuario esta desactivado");
+        }
+
+        if(!passwordHasherPort.matches(command.password(), user.getPassword())){
+            throw new InvalidCredentialsException("Credenciales invalidas");
+        }
+
+        AuthUserResult authUser = userRepositoryPort.findAuthorizationByUserId(user);
+
+        String accessToken = jwtPort.generateAccessToken(user);
+        String refreshToken = jwtPort.generateRefreshToken();
+
+
+        String refreshTokenHash = passwordHasherPort.hash(refreshToken);
+
+        LocalDateTime expiresAt = LocalDateTime.now(ZoneOffset.UTC).plus(jwtPort.refreshTokenExpiration());
+
+        RefreshToken session = refreshTokenRepositoryPort.findByUserId(user.getId()).orElseGet(()-> new RefreshToken(
+            UUID.randomUUID(),
+            user.getId(),
+            null,
+            null,
+            false,
+            null
+        ));
+
+        session.setTokenHash(refreshTokenHash);
+        session.setExpiresAt(expiresAt);
+        session.setRevoked(false);
+
+        refreshTokenRepositoryPort.save(session);
+
+        return new LoginResult(
+                accessToken,
+                refreshToken,
+                "Bearer",
+                jwtPort.accessTokenExpiration().toSeconds(),
+                authUser
+        );
+    }
+}

@@ -1,0 +1,33 @@
+package system.assistance.modules.credential.infrastructure.out.persistence.repository;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import system.assistance.modules.credential.infrastructure.out.persistence.entity.UserEntity;
+import system.assistance.modules.credential.infrastructure.out.persistence.projection.AuthorizationProjection;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface UserJpaRepository extends JpaRepository<UserEntity, UUID> {
+
+    Optional<UserEntity> findByEmail(String email);
+
+    boolean existsByEmail(String email);
+
+    Optional<UserEntity> findByPersonId(UUID personId);
+
+    boolean existsByPersonId(UUID personId);
+
+    @Query("""
+        SELECT DISTINCT r.name AS roleName, p.code AS permissionCode, p.active AS permissionActive 
+        FROM UserRoleEntity ur
+        JOIN ur.role r
+        LEFT JOIN r.permissions rp
+        LEFT JOIN rp.permission p
+        WHERE ur.user.id = :userId AND r.active = true
+    """)
+    List<AuthorizationProjection> findAuthorizationByUserId(@Param("userId") UUID userId);
+}

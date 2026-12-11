@@ -1,0 +1,168 @@
+package system.assistance.shared.web.exception;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import system.assistance.shared.exception.*;
+import system.assistance.shared.web.error.ApiError;
+import system.assistance.shared.web.error.ApiFieldError;
+import system.assistance.shared.web.response.ApiResponse;
+
+import java.util.List;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /**
+     * Maneja recursos que no fueron encontrados.
+     */
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNotFound(NotFoundException ex) {
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
+                "RESOURCE_NOT_FOUND",
+                ex.getMessage(),
+                null
+        );
+    }
+
+    /**
+     * Maneja conflictos con el estado actual del recurso.
+     */
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiResponse<Void>> handleConflict(ConflictException ex) {
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "CONFLICT",
+                ex.getMessage(),
+                null
+        );
+    }
+
+    /**
+     * Maneja reglas de negocio incumplidas.
+     */
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBusinessRule(BusinessRuleException ex) {
+        return buildResponse(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                "BUSINESS_RULE_VIOLATION",
+                ex.getMessage(),
+                null
+        );
+    }
+
+    /**
+     * Maneja errores de autenticación generados por la aplicación.
+     */
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnauthorized(
+            UnauthorizedException ex
+    ) {
+        return buildResponse(
+                HttpStatus.UNAUTHORIZED,
+                "UNAUTHORIZED",
+                ex.getMessage(),
+                null
+        );
+    }
+
+    /**
+     * Maneja operaciones que el usuario no tiene permiso de realizar.
+     */
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiResponse<Void>> handleForbidden(ForbiddenException ex) {
+        return buildResponse(
+                HttpStatus.FORBIDDEN,
+                "FORBIDDEN",
+                ex.getMessage(),
+                null
+        );
+    }
+
+    /**
+     * Maneja errores de persistencia o acceso a datos.
+     */
+    @ExceptionHandler(PersistenceException.class)
+    public ResponseEntity<ApiResponse<Void>> handlePersistence(PersistenceException ex) {
+
+        log.error(
+                "Persistence error: {}",
+                ex.getMessage(),
+                ex
+        );
+
+        return buildResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "PERSISTENCE_ERROR",
+                "Ocurrió un error al procesar los datos",
+                null
+        );
+    }
+
+    /**
+     * Maneja errores de validación de DTOs.
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
+
+        List<ApiFieldError> fields = ex.getBindingResult().getFieldErrors().stream().map(
+            error -> new ApiFieldError(
+                error.getField(),
+                error.getDefaultMessage()
+            )
+        ).toList();
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "VALIDATION_ERROR",
+                "Los datos enviados no son válidos",
+                fields
+        );
+    }
+
+    /**
+     * Maneja errores no controlados.
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception ex) {
+
+        log.error("Unhandled exception", ex);
+
+        return buildResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "INTERNAL_ERROR",
+                "Ocurrió un error inesperado",
+                null
+        );
+    }
+
+    // contruccion de respuesta de excepcion
+    private ResponseEntity<ApiResponse<Void>> buildResponse(
+            HttpStatus status,
+            String code,
+            String message,
+            List<ApiFieldError> fields
+    ) {
+
+        ApiError error = new ApiError(
+                code,
+                message,
+                fields
+        );
+
+        return ResponseEntity.status(status).body(
+            ApiResponse.fail(
+                status.value(),
+                message,
+                error
+            )
+        );
+    }
+}
