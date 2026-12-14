@@ -28,6 +28,28 @@ public class RefreshToken {
         this.createdAt = createdAt;
     }
 
+    public boolean isUsableAt(LocalDateTime now) {
+
+        return Boolean.FALSE.equals(revoked)
+                && expiresAt != null
+                && expiresAt.isAfter(now);
+    }
+
+    public void rotate(String newTokenHash) {
+
+        if (newTokenHash == null || newTokenHash.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El hash del token es obligatorio"
+            );
+        }
+
+        this.tokenHash = newTokenHash;
+    }
+
+    public void revoke() {
+        this.revoked = true;
+    }
+
     public UUID getId() {
         return id;
     }

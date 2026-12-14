@@ -1,7 +1,9 @@
 package system.assistance.modules.credential.infrastructure.out.persistence.repository;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import system.assistance.modules.credential.infrastructure.out.persistence.entity.UserEntity;
@@ -30,4 +32,7 @@ public interface UserJpaRepository extends JpaRepository<UserEntity, UUID> {
         WHERE ur.user.id = :userId AND r.active = true
     """)
     List<AuthorizationProjection> findAuthorizationByUserId(@Param("userId") UUID userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<UserEntity> findForUpdateByEmail(String email);
 }

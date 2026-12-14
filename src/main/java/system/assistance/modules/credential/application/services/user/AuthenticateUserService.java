@@ -19,6 +19,7 @@ import system.assistance.modules.credential.infrastructure.out.security.JwtPrope
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Locale;
 import java.util.UUID;
 
 
@@ -46,7 +47,7 @@ public class AuthenticateUserService implements LoginUseCase {
     @Transactional
     public LoginResult login(LoginCommand command) {
 
-        String email = command.email().trim().toLowerCase();
+        String email = command.email().trim().toLowerCase(Locale.ROOT);
 
         User user = userRepositoryPort.findByEmail(email).orElseThrow(
                 () -> new InvalidCredentialsException("Credenciales inválidas")
@@ -64,7 +65,6 @@ public class AuthenticateUserService implements LoginUseCase {
 
         String accessToken = jwtPort.generateAccessToken(user);
         String refreshToken = jwtPort.generateRefreshToken();
-
 
         String refreshTokenHash = passwordHasherPort.hash(refreshToken);
 

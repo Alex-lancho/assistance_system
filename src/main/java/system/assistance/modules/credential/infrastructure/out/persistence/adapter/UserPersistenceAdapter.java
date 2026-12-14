@@ -34,6 +34,16 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public Optional<User> findById(UUID userId) {
+        return userJpaRepository.findById(userId).map(UserPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByEmailForUpdate(String email) {
+        return userJpaRepository.findForUpdateByEmail(email).map(UserPersistenceMapper::toDomain);
+    }
+
+    @Override
     public AuthUserResult findAuthorizationByUserId(User user) {
         var authorization = userJpaRepository.findAuthorizationByUserId(user.getId());
 

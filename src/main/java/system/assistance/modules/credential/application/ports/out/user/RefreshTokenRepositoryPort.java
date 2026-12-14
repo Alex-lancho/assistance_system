@@ -8,4 +8,5 @@ import java.util.UUID;
 public interface RefreshTokenRepositoryPort {
     RefreshToken save(RefreshToken refreshToken);
     Optional<RefreshToken> findByUserId(UUID userId);
+    Optional<RefreshToken> findByTokenHashForUpdate(String tokenHash);
 }

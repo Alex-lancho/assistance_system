@@ -49,4 +49,9 @@ public class RefreshTokenPersistenceAdapter implements RefreshTokenRepositoryPor
                 .map(refreshTokenMapper::toDomain);
 
     }
+
+    @Override
+    public Optional<RefreshToken> findByTokenHashForUpdate(String tokenHash) {
+        return refreshTokenJpaRepository.findByTokenHash(tokenHash).map(refreshTokenMapper::toDomain);
+    }
 }
