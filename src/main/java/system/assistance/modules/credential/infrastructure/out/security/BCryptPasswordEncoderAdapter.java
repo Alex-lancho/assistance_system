@@ -8,7 +8,7 @@ import system.assistance.modules.credential.application.ports.out.user.PasswordH
 @Component
 public class BCryptPasswordEncoderAdapter implements PasswordHasherPort {
 
-    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);;
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
 
 
     /* verifica una contraseña contra el hash almacenado */

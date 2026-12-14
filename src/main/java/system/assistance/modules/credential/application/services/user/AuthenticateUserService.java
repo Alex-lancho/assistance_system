@@ -6,10 +6,7 @@ import system.assistance.modules.credential.application.dto.comand.user.LoginCom
 import system.assistance.modules.credential.application.dto.result.user.AuthUserResult;
 import system.assistance.modules.credential.application.dto.result.user.LoginResult;
 import system.assistance.modules.credential.application.ports.in.user.LoginUseCase;
-import system.assistance.modules.credential.application.ports.out.user.JwtPort;
-import system.assistance.modules.credential.application.ports.out.user.PasswordHasherPort;
-import system.assistance.modules.credential.application.ports.out.user.RefreshTokenRepositoryPort;
-import system.assistance.modules.credential.application.ports.out.user.UserRepositoryPort;
+import system.assistance.modules.credential.application.ports.out.user.*;
 import system.assistance.modules.credential.domain.exceptions.InvalidCredentialsException;
 import system.assistance.modules.credential.domain.exceptions.ResourceNotFoundException;
 import system.assistance.modules.credential.domain.exceptions.UserDisabledException;
@@ -29,17 +26,20 @@ public class AuthenticateUserService implements LoginUseCase {
     private final UserRepositoryPort userRepositoryPort;
     private final PasswordHasherPort passwordHasherPort;
     private final RefreshTokenRepositoryPort refreshTokenRepositoryPort;
+    private final RefreshTokenHasherPort refreshTokenHasherPort;
     private final JwtPort jwtPort;
 
     public AuthenticateUserService(
-        UserRepositoryPort userRepositoryPort,
-        PasswordHasherPort passwordHasherPort,
-        RefreshTokenRepositoryPort refreshTokenRepositoryPort,
-        JwtPort jwtPort
+            UserRepositoryPort userRepositoryPort,
+            PasswordHasherPort passwordHasherPort,
+            RefreshTokenRepositoryPort refreshTokenRepositoryPort,
+            RefreshTokenHasherPort refreshTokenHasherPort,
+            JwtPort jwtPort
     ) {
         this.userRepositoryPort = userRepositoryPort;
         this.passwordHasherPort = passwordHasherPort;
         this.refreshTokenRepositoryPort = refreshTokenRepositoryPort;
+        this.refreshTokenHasherPort = refreshTokenHasherPort;
         this.jwtPort = jwtPort;
     }
 
@@ -66,7 +66,7 @@ public class AuthenticateUserService implements LoginUseCase {
         String accessToken = jwtPort.generateAccessToken(user);
         String refreshToken = jwtPort.generateRefreshToken();
 
-        String refreshTokenHash = passwordHasherPort.hash(refreshToken);
+        String refreshTokenHash = refreshTokenHasherPort.hash(refreshToken);
 
         LocalDateTime expiresAt = LocalDateTime.now(ZoneOffset.UTC).plus(jwtPort.refreshTokenExpiration());
 
