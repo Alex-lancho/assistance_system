@@ -50,7 +50,7 @@ public class AuthenticateUserService implements LoginUseCase {
         String email = command.email().trim().toLowerCase(Locale.ROOT);
 
         User user = userRepositoryPort.findByEmail(email).orElseThrow(
-                () -> new InvalidCredentialsException("Credenciales inválidas")
+            () -> new InvalidCredentialsException("Credenciales inválidas")
         );
 
         if (!Boolean.TRUE.equals(user.getState())) {
@@ -62,19 +62,15 @@ public class AuthenticateUserService implements LoginUseCase {
         }
 
         AuthUserResult authUser = userRepositoryPort.findAuthorizationByUserId(user);
-
-        String accessToken = jwtPort.generateAccessToken(user);
         String refreshToken = jwtPort.generateRefreshToken();
-
         String refreshTokenHash = refreshTokenHasherPort.hash(refreshToken);
-
         LocalDateTime expiresAt = LocalDateTime.now(ZoneOffset.UTC).plus(jwtPort.refreshTokenExpiration());
 
-        RefreshToken session = refreshTokenRepositoryPort.findByUserId(user.getId()).orElseGet(()-> new RefreshToken(
+        RefreshToken session = refreshTokenRepositoryPort.findByUserId(user.getId()).orElseGet(() -> new RefreshToken(
             UUID.randomUUID(),
             user.getId(),
-            null,
-            null,
+            refreshTokenHash,
+            expiresAt,
             false,
             null
         ));
@@ -84,13 +80,16 @@ public class AuthenticateUserService implements LoginUseCase {
         session.setRevoked(false);
 
         refreshTokenRepositoryPort.save(session);
+        String accessToken = jwtPort.generateAccessToken(user, session.getId());
+
+        refreshTokenRepositoryPort.save(session);
 
         return new LoginResult(
-                accessToken,
-                refreshToken,
-                "Bearer",
-                jwtPort.accessTokenExpiration().toSeconds(),
-                authUser
+            accessToken,
+            refreshToken,
+            "Bearer",
+            jwtPort.accessTokenExpiration().toSeconds(),
+            authUser
         );
     }
 }

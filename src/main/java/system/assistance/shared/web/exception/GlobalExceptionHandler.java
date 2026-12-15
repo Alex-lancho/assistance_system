@@ -107,6 +107,22 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Maneja errores de autenticación generados por la aplicación.
+     */
+    @ExceptionHandler(AuthenticateException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAuthentication(
+            AuthenticateException ex
+    ) {
+
+        return buildResponse(
+                HttpStatus.UNAUTHORIZED,
+                "AUTHENTICATION_ERROR",
+                ex.getMessage(),
+                null
+        );
+    }
+
+    /**
      * Maneja errores de validación de DTOs.
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)

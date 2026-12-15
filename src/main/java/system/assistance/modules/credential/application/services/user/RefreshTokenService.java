@@ -43,25 +43,27 @@ public class RefreshTokenService implements RefreshTokenUseCase{
 
         RefreshToken session = refreshTokenRepositoryPort
                 .findByTokenHashForUpdate(tokenHash)
-                .orElseThrow(InvalidRefreshTokenException::new);
+                .orElseThrow(() -> new InvalidRefreshTokenException(
+                        "El refresh token proporcionado no es válido"
+                ));
 
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
 
         if (!session.isUsableAt(now)) {
-            throw new InvalidRefreshTokenException();
+            throw new InvalidRefreshTokenException("La sesión ha expirado o ha sido revocada. Inicie sesión nuevamente");
         }
 
         User user = userRepositoryPort
                 .findById(session.getUserId())
                 .filter(u -> Boolean.TRUE.equals(u.getState()))
-                .orElseThrow(InvalidRefreshTokenException::new);
+                .orElseThrow(() -> new InvalidRefreshTokenException("La sesión del usuario ya no está disponible"));
 
         AuthUserResult authUser = userRepositoryPort.findAuthorizationByUserId(user);
-
-        String newAccessToken = jwtPort.generateAccessToken(user);
+        String newAccessToken = jwtPort.generateAccessToken(user, session.getId());
         String newRefreshToken = jwtPort.generateRefreshToken();
         String newRefreshTokenHash =refreshTokenHasherPort.hash(newRefreshToken);
         session.rotate(newRefreshTokenHash);
+
         refreshTokenRepositoryPort.save(session);
 
         return new LoginResult(

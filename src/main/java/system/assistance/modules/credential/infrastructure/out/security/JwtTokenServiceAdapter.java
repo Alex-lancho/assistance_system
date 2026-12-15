@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 
 @Component
 public class JwtTokenServiceAdapter implements JwtPort{
@@ -24,7 +25,7 @@ public class JwtTokenServiceAdapter implements JwtPort{
     }
 
     @Override
-    public String generateAccessToken(User user) {
+    public String generateAccessToken(User user, UUID sessionId) {
 
         Instant now = Instant.now();
 
@@ -33,9 +34,11 @@ public class JwtTokenServiceAdapter implements JwtPort{
         return Jwts.builder()
                 .issuer(this.jwtProperties.issuer())
                 .subject(user.getId().toString())
+                .id(UUID.randomUUID().toString())
+                .claim("sid", sessionId.toString())
+                .claim("email", user.getEmail())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiration))
-                .claim("email", user.getEmail())
                 .signWith(key, Jwts.SIG.HS256)
                 .compact();
     }

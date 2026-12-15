@@ -10,6 +10,7 @@ import system.assistance.modules.credential.infrastructure.out.persistence.excep
 import system.assistance.modules.credential.infrastructure.out.persistence.mapper.RefreshTokenPersistenceMapper;
 import system.assistance.modules.credential.infrastructure.out.persistence.repository.RefreshTokenJpaRepository;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -53,5 +54,14 @@ public class RefreshTokenPersistenceAdapter implements RefreshTokenRepositoryPor
     @Override
     public Optional<RefreshToken> findByTokenHashForUpdate(String tokenHash) {
         return refreshTokenJpaRepository.findByTokenHash(tokenHash).map(refreshTokenMapper::toDomain);
+    }
+
+    @Override
+    public boolean isSessionActive(UUID sessionId, UUID userId, LocalDateTime now) {
+        return refreshTokenJpaRepository.existsByIdAndUserIdAndRevokedFalseAndExpiresAtAfter(
+            sessionId,
+            userId,
+            now
+        );
     }
 }

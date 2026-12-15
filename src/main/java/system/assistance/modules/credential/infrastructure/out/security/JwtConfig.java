@@ -3,7 +3,10 @@ package system.assistance.modules.credential.infrastructure.out.security;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -33,7 +36,8 @@ public class JwtConfig {
     @Bean
     public JwtDecoder jwtDecoder(
             SecretKey secretKey,
-            JwtProperties properties
+            JwtProperties properties,
+            JwtSessionValidator sessionValidator
     ) {
 
         NimbusJwtDecoder decoder = NimbusJwtDecoder
@@ -41,10 +45,15 @@ public class JwtConfig {
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
 
+        OAuth2TokenValidator<Jwt> defaultValidator = JwtValidators.createDefaultWithIssuer(
+            properties.issuer()
+        );
+
         decoder.setJwtValidator(
-                JwtValidators.createDefaultWithIssuer(
-                        properties.issuer()
-                )
+            new DelegatingOAuth2TokenValidator<>(
+                    defaultValidator,
+                    sessionValidator
+            )
         );
 
         return decoder;
