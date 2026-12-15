@@ -1,4 +1,4 @@
-package system.assistance.modules.attendance.application.ports.in;
+package system.assistance.modules.attendance.application.ports.in.notification;
 
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 

@@ -19,7 +19,6 @@ public class SecurityConfig {
     ) throws Exception {
 
         return http
-
                 // API REST con autenticación Bearer JWT
                 .csrf(AbstractHttpConfigurer::disable)
 

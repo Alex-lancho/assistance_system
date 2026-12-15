@@ -25,6 +25,9 @@ public class PersonEntity {
     @Column(name = "dni", length = 8, nullable = false, unique = true)
     private String dni;
 
+    @Column(name = "card_code", length = 36, nullable = true, unique = true)
+    private String cardCode;
+
     @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
 
@@ -80,6 +83,14 @@ public class PersonEntity {
 
     public void setDni(String dni) {
         this.dni = dni;
+    }
+
+    public String getCardCode() {
+        return cardCode;
+    }
+
+    public void setCardCode(String cardCode) {
+        this.cardCode = cardCode;
     }
 
     public String getImageUrl() {

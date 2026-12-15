@@ -1,0 +1,20 @@
+package system.assistance.modules.attendance.application.ports.out;
+
+import system.assistance.modules.attendance.domain.model.Person;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public interface PersonRepositoryPort {
+    Person save(Person person);
+
+    Optional<Person> findByCardCode(String cardCode);
+
+    Optional<Person> findByDni(String dni);
+
+    Optional<Person> findByStudentId(UUID studentId);
+
+    boolean existsByDni(String dni);
+
+    boolean existsByStudentId(UUID studentId);
+}

@@ -9,6 +9,7 @@ public class Person {
     private String name;
     private String lastName;
     private String dni;
+    private String cardCode;
     private String imageUrl;
     private String gender;
     private String phoneNumber;
@@ -23,6 +24,7 @@ public class Person {
         String name,
         String lastName,
         String dni,
+        String cardCode,
         String imageUrl,
         String gender,
         String phoneNumber,
@@ -44,6 +46,7 @@ public class Person {
         this.studentId = studentId;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.cardCode = cardCode;
     }
 
     public UUID getId() {
@@ -76,6 +79,14 @@ public class Person {
 
     public void setDni(String dni) {
         this.dni = dni;
+    }
+
+    public String getCardCode() {
+        return cardCode;
+    }
+
+    public void setCardCode(String cardCode) {
+        this.cardCode = cardCode;
     }
 
     public String getImageUrl() {

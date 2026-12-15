@@ -18,6 +18,7 @@ public class PersonPersistenceMapper {
                 entity.getName(),
                 entity.getLastName(),
                 entity.getDni(),
+                entity.getCardCode(),
                 entity.getImageUrl(),
                 entity.getGender(),
                 entity.getPhoneNumber(),
@@ -40,6 +41,7 @@ public class PersonPersistenceMapper {
         entity.setName(domain.getName());
         entity.setLastName(domain.getLastName());
         entity.setDni(domain.getDni());
+        entity.setCardCode(domain.getCardCode());
         entity.setImageUrl(domain.getImageUrl());
         entity.setGender(domain.getGender());
         entity.setPhoneNumber(domain.getPhoneNumber());
