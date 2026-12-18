@@ -15,4 +15,6 @@ public interface StudentJpaRepository extends JpaRepository<StudentEntity, UUID>
     boolean existsByEmail(String email);
 
     boolean existsByCode(String code);
+
+    boolean existsById(UUID studentId);
 }

@@ -8,6 +8,7 @@ import system.assistance.modules.attendance.infrastructure.out.persistence.mappe
 import system.assistance.modules.attendance.infrastructure.out.persistence.repository.StudentJpaRepository;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class StudentPersistenceAdapter implements StudentRepositoryPort {
@@ -24,6 +25,13 @@ public class StudentPersistenceAdapter implements StudentRepositoryPort {
         StudentEntity saved = studentJpaRepository.save(entity);
 
         return StudentPersistenceMapper.toDomain(saved);
+    }
+
+    @Override
+    public Optional<Student> findById(UUID studentId) {
+        return studentJpaRepository
+                .findById(studentId)
+                .map(StudentPersistenceMapper::toDomain);
     }
 
     @Override
@@ -48,5 +56,10 @@ public class StudentPersistenceAdapter implements StudentRepositoryPort {
     @Override
     public boolean existsByCode(String code) {
         return studentJpaRepository.existsByCode(code);
+    }
+
+    @Override
+    public boolean existsByStudentId(UUID studentId) {
+        return studentJpaRepository.existsById(studentId);
     }
 }

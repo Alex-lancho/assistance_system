@@ -16,6 +16,8 @@ public class Attendance {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    public Attendance(){}
+
     public Attendance(
         UUID id,
         String type,

@@ -1,7 +1,10 @@
 package system.assistance.modules.attendance.infrastructure.in.web.dto.response.attendance;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.time.LocalDateTime;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public record RegisterResponse(
         String fullName,
         String dni,
