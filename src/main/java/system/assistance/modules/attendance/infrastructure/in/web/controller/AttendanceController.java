@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import system.assistance.modules.attendance.application.ports.in.attendance.RegisterAttendanceUseCase;
 import system.assistance.modules.attendance.infrastructure.in.web.dto.request.attendance.RegisterRequest;
-import system.assistance.modules.attendance.infrastructure.in.web.dto.response.attendance.RegisterResponse;
+import system.assistance.modules.attendance.infrastructure.in.web.dto.response.RegisterResponse;
 import system.assistance.shared.web.response.ApiResponse;
 
 @RestController

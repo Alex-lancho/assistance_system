@@ -10,7 +10,6 @@ import java.util.UUID;
 @Table(name = "notification_user")
 public class NotificationUserEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "notification_user_id", length = 36, nullable = false)
     private UUID id;

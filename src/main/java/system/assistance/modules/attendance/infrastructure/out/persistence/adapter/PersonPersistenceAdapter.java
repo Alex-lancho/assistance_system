@@ -7,6 +7,7 @@ import system.assistance.modules.attendance.infrastructure.out.persistence.entit
 import system.assistance.modules.attendance.infrastructure.out.persistence.mapper.PersonPersistenceMapper;
 import system.assistance.modules.attendance.infrastructure.out.persistence.repository.PersonJpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,6 +26,11 @@ public class PersonPersistenceAdapter implements PersonRepositoryPort {
         PersonEntity saved = personJpaRepository.save(entity);
 
         return PersonPersistenceMapper.toDomain(saved);
+    }
+
+    @Override
+    public List<Person> findAll() {
+        return personJpaRepository.findAll().stream().map(PersonPersistenceMapper::toDomain).toList();
     }
 
     @Override
@@ -56,5 +62,10 @@ public class PersonPersistenceAdapter implements PersonRepositoryPort {
     @Override
     public boolean existsByStudentId(UUID studentId) {
         return personJpaRepository.existsByStudentId(studentId);
+    }
+
+    @Override
+    public boolean existsByCardCode(String cardCode) {
+        return personJpaRepository.existsByCardCode(cardCode);
     }
 }

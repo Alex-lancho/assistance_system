@@ -7,6 +7,7 @@ import system.assistance.modules.attendance.infrastructure.out.persistence.entit
 import system.assistance.modules.attendance.infrastructure.out.persistence.mapper.ReaderPersistenceMapper;
 import system.assistance.modules.attendance.infrastructure.out.persistence.repository.ReaderJpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +33,14 @@ public class ReaderPersistenceAdapter implements ReaderRepositoryPort {
         return readerJpaRepository
                 .findById(readerId)
                 .map(ReaderPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public List<Reader> findAll() {
+        return readerJpaRepository.findAll()
+                .stream()
+                .map(ReaderPersistenceMapper::toDomain)
+                .toList();
     }
 
     @Override

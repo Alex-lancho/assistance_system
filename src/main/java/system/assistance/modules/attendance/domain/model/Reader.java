@@ -1,6 +1,6 @@
 package system.assistance.modules.attendance.domain.model;
 
-import system.assistance.modules.attendance.infrastructure.out.persistence.entity.enums.ReaderType;
+import system.assistance.modules.attendance.domain.model.enums.ReaderType;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -15,6 +15,8 @@ public class Reader {
     private ReaderType type;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    public Reader(){}
 
     public Reader(
         UUID id,

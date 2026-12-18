@@ -19,6 +19,8 @@ public class Person {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    public Person(){}
+
     public Person(
         UUID id,
         String name,

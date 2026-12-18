@@ -17,4 +17,6 @@ public interface PersonJpaRepository extends JpaRepository<PersonEntity, UUID> {
     boolean existsByDni(String dni);
 
     boolean existsByStudentId(UUID studentId);
+
+    boolean existsByCardCode(String cardCode);
 }

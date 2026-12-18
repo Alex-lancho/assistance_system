@@ -1,4 +1,4 @@
-package system.assistance.modules.attendance.infrastructure.in.web.dto.response.attendance;
+package system.assistance.modules.attendance.infrastructure.in.web.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

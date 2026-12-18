@@ -2,6 +2,7 @@ package system.assistance.modules.attendance.application.ports.out;
 
 import system.assistance.modules.attendance.domain.model.Person;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,4 +18,8 @@ public interface PersonRepositoryPort {
     boolean existsByDni(String dni);
 
     boolean existsByStudentId(UUID studentId);
+
+    boolean existsByCardCode(String cardCode);
+
+    List<Person> findAll();
 }

@@ -13,11 +13,12 @@ import system.assistance.modules.attendance.domain.model.Person;
 import system.assistance.modules.attendance.domain.model.Reader;
 import system.assistance.modules.attendance.domain.model.Student;
 import system.assistance.modules.attendance.infrastructure.in.web.dto.request.attendance.RegisterRequest;
-import system.assistance.modules.attendance.infrastructure.in.web.dto.response.attendance.RegisterResponse;
+import system.assistance.modules.attendance.infrastructure.in.web.dto.response.RegisterResponse;
 import system.assistance.modules.attendance.infrastructure.out.persistence.entity.enums.DayName;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class RegisterAttendanceService implements RegisterAttendanceUseCase {
@@ -62,6 +63,7 @@ public class RegisterAttendanceService implements RegisterAttendanceUseCase {
 
 
         Attendance attendance = new Attendance();
+        attendance.setId(UUID.randomUUID());
         attendance.setType(request.type());
         attendance.setDateAttendance(request.date());
         attendance.setDay(DayName.from(request.date().getDayOfWeek()));

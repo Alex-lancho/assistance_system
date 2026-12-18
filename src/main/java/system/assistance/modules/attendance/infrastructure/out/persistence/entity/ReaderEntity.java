@@ -3,7 +3,7 @@ package system.assistance.modules.attendance.infrastructure.out.persistence.enti
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import system.assistance.modules.attendance.infrastructure.out.persistence.entity.enums.ReaderType;
+import system.assistance.modules.attendance.domain.model.enums.ReaderType;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -12,7 +12,6 @@ import java.util.UUID;
 @Table(name = "reader")
 public class ReaderEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "reader_id", length = 36, nullable = false)
     private UUID id;

@@ -12,7 +12,6 @@ import java.util.UUID;
 @Table(name = "student")
 public class StudentEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "student_id", length = 36, nullable = false)
     private UUID id;
